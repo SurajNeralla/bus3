@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bus 1 Driver Tracker</title>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    button { padding: 10px 20px; background: #4caf50; color:white; border:none; border-radius: 5px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Bus 3 Location Uploader</h2>
+  <button id="startBtn">Start Tracking</button>
+
+  <script>
+    var firebaseConfig = {
+       apiKey: "AIzaSyDBWqae2v-k_TmI6uf-WUA17_wxzQPwhFM",
+  authDomain: "tracker-55d89.firebaseapp.com",
+  projectId: "tracker-55d89",
+  storageBucket: "tracker-55d89.firebasestorage.app",
+  messagingSenderId: "662247189575",
+  appId: "1:662247189575:web:450cdbe95de83ef7445562",
+  measurementId: "G-DX7QC70DPT"
+    };
+    firebase.initializeApp(firebaseConfig);
+
+    const busId = 'bus3'; // hardcoded bus ID
+
+    const startBtn = document.getElementById('startBtn');
+    let watchId;
+
+    startBtn.onclick = () => {
+      if (!navigator.geolocation) {
+        alert("Geolocation is not supported by your browser");
+        return;
+      }
+
+      watchId = navigator.geolocation.watchPosition(
+        position => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+
+          firebase.database().ref('buses/' + busId).set({
+            lat: lat,
+            lng: lng,
+            timestamp: Date.now()
+          });
+
+          console.log(`Updated ${busId} location: ${lat}, ${lng}`);
+        },
+        error => {
+          alert('Error getting location: ' + error.message);
+        },
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 5000 }
+      );
+
+      startBtn.disabled = true;
+      startBtn.textContent = 'Tracking...';
+    };
+  </script>
+</body>
+</html>
